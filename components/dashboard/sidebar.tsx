@@ -86,6 +86,7 @@ export function Sidebar() {
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
           {navItems.map((item) => {
             const isActive = pathname === item.href
+            const ItemIcon = item.icon
             return (
               <Link
                 key={item.href}
@@ -97,7 +98,7 @@ export function Sidebar() {
                     : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
                 )}
               >
-                <item.icon
+                <ItemIcon
                   className={cn(
                     "h-5 w-5 shrink-0 transition-transform group-hover:scale-110",
                     isActive && "text-primary"

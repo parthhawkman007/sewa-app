@@ -2,6 +2,7 @@
 
 import { cn } from "@/lib/utils"
 import { LucideIcon, TrendingUp, TrendingDown } from "lucide-react"
+import { motion } from "framer-motion"
 
 interface StatCardProps {
   title: string
@@ -25,12 +26,18 @@ export function StatCard({
   index = 0,
 }: StatCardProps) {
   return (
-    <div
+    <motion.div
       className={cn(
-        "glass-card rounded-xl p-5 transition-all duration-300 card-elevated glow-border group animate-slide-up",
+        "glass-card rounded-xl p-5 transition-all duration-300 card-elevated glow-border group animate-slide-up cursor-pointer",
         className
       )}
       style={{ animationDelay: `${index * 0.05}s` }}
+      whileHover={{
+        y: -4,
+        scale: 1.02,
+        transition: { duration: 0.2, ease: "easeOut" }
+      }}
+      whileTap={{ scale: 0.98 }}
     >
       <div className="flex items-start justify-between gap-4">
         <div className="flex-1 space-y-2">
@@ -64,13 +71,22 @@ export function StatCard({
             </div>
           )}
         </div>
-        <div className="p-3 rounded-xl bg-primary/10 group-hover:bg-primary/20 group-hover:scale-110 transition-all duration-300">
+        <motion.div
+          className="p-3 rounded-xl bg-primary/10 group-hover:bg-primary/20"
+          whileHover={{ scale: 1.1, rotate: 5 }}
+          transition={{ duration: 0.2 }}
+        >
           <Icon className="h-5 w-5 text-primary" />
-        </div>
+        </motion.div>
       </div>
-      
+
       {/* Subtle bottom accent line */}
-      <div className="absolute bottom-0 left-4 right-4 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-    </div>
+      <motion.div
+        className="absolute bottom-0 left-4 right-4 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent"
+        initial={{ opacity: 0, scaleX: 0 }}
+        whileHover={{ opacity: 1, scaleX: 1 }}
+        transition={{ duration: 0.3 }}
+      />
+    </motion.div>
   )
 }

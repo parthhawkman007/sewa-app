@@ -94,9 +94,11 @@ export function CitizenHeader({ user, onLogout }: CitizenHeaderProps) {
                   <p className="text-xs text-muted-foreground">{user?.email}</p>
                 </div>
                 <DropdownMenuSeparator className="bg-border/30" />
-                <DropdownMenuItem>
-                  <User className="h-4 w-4 mr-2" />
-                  Profile Settings
+                <DropdownMenuItem asChild>
+                  <Link href="/settings">
+                    <User className="h-4 w-4 mr-2" />
+                    Profile Settings
+                  </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator className="bg-border/30" />
                 <DropdownMenuItem onClick={onLogout} className="text-destructive">

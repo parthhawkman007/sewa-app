@@ -140,6 +140,9 @@ const priorityConfig = {
   low: { color: "bg-muted text-muted-foreground border-border" },
 }
 
+const getStatusConfig = (status: string) => statusConfig[status as keyof typeof statusConfig] || { icon: Clock, color: "text-muted-foreground", bg: "bg-secondary/50", label: "Unknown" }
+const getPriorityConfig = (priority: string) => priorityConfig[priority as keyof typeof priorityConfig] || { color: "bg-secondary/20 text-muted-foreground border-border" }
+
 export default function ResourceRequests() {
   const [searchQuery, setSearchQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState("all")
@@ -199,8 +202,8 @@ export default function ResourceRequests() {
 
           <div className="space-y-3">
             {filteredRequests.map((req, index) => {
-              const status = statusConfig[req.status as keyof typeof statusConfig]
-              const priority = priorityConfig[req.priority as keyof typeof priorityConfig]
+              const status = getStatusConfig(req.status)
+              const priority = getPriorityConfig(req.priority)
               const StatusIcon = status.icon
 
               return (

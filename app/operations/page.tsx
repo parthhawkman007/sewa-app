@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import {
   CheckCircle2,
   Clock,
@@ -38,6 +38,14 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
 import { OperationsHeader } from "@/components/operations/operations-header"
+import { StatCardSkeleton, RequestCardSkeleton } from "@/components/ui/skeleton-loader"
+import { toastActions } from "@/lib/toast-actions"
+import { motion } from "framer-motion"
+import { StaggerContainer, StaggerItem } from "@/components/ui/motion"
+import { StatCardSkeleton, RequestCardSkeleton } from "@/components/ui/skeleton-loader"
+import { toastActions } from "@/lib/toast-actions"
+import { motion } from "framer-motion"
+import { StaggerContainer, StaggerItem } from "@/components/ui/motion"
 
 const mockIncomingRequests = [
   {
@@ -118,6 +126,9 @@ const priorityConfig = {
   low: { label: "Low", color: "text-muted-foreground", bg: "bg-secondary/50" },
 }
 
+// Safe config getters with fallbacks
+const getPriorityConfig = (priority: string) => priorityConfig[priority as keyof typeof priorityConfig] || { label: "Unknown", color: "text-muted-foreground", bg: "bg-secondary/50" }
+
 export default function OperationsDashboard() {
   const { user, logout } = useAuth()
   const [selectedRequest, setSelectedRequest] = useState<typeof mockIncomingRequests[0] | null>(null)
@@ -125,27 +136,46 @@ export default function OperationsDashboard() {
   const [isCompletionModalOpen, setIsCompletionModalOpen] = useState(false)
   const [completionImages, setCompletionImages] = useState<string[]>([])
   const [completionNotes, setCompletionNotes] = useState("")
+  const [isLoading, setIsLoading] = useState(true)
+  const [isAccepting, setIsAccepting] = useState(false)
+  const [isRejecting, setIsRejecting] = useState(false)
+
+  // Simulate loading data
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoading(false), 1500)
+    return () => clearTimeout(timer)
+  }, [])
 
   const openRequestDetail = (request: typeof mockIncomingRequests[0]) => {
     setSelectedRequest(request)
     setIsDetailModalOpen(true)
   }
 
-  const handleAcceptRequest = () => {
-    // Handle accept logic
+  const handleAcceptRequest = async () => {
+    setIsAccepting(true)
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1000))
+    setIsAccepting(false)
     setIsDetailModalOpen(false)
+    toastActions.requestAccepted()
   }
 
-  const handleRejectRequest = () => {
-    // Handle reject logic
+  const handleRejectRequest = async () => {
+    setIsRejecting(true)
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1000))
+    setIsRejecting(false)
     setIsDetailModalOpen(false)
+    toastActions.requestRejected()
   }
 
-  const handleCompleteTask = () => {
+  const handleCompleteTask = async () => {
     // Handle completion logic
+    await new Promise(resolve => setTimeout(resolve, 1000))
     setIsCompletionModalOpen(false)
     setCompletionImages([])
     setCompletionNotes("")
+    toastActions.taskCompleted()
   }
 
   const stats = [
@@ -173,26 +203,43 @@ export default function OperationsDashboard() {
 
           {/* Stats */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-            {stats.map((stat, index) => {
-              const Icon = stat.icon
-              return (
-                <div
-                  key={stat.label}
-                  className="glass-card rounded-xl p-4 animate-slide-up"
-                  style={{ animationDelay: `${index * 0.05}s` }}
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-secondary/50">
-                      <Icon className={cn("h-5 w-5", stat.color)} />
-                    </div>
-                    <div>
-                      <p className="text-2xl font-bold text-foreground">{stat.value}</p>
-                      <p className="text-xs text-muted-foreground">{stat.label}</p>
-                    </div>
-                  </div>
-                </div>
-              )
-            })}
+            {isLoading ? (
+              Array.from({ length: 4 }).map((_, index) => (
+                <StatCardSkeleton key={index} />
+              ))
+            ) : (
+              <StaggerContainer>
+                {stats.map((stat, index) => {
+                  const Icon = stat.icon
+                  return (
+                    <StaggerItem key={stat.label}>
+                      <motion.div
+                        className="glass-card rounded-xl p-4 cursor-pointer"
+                        whileHover={{
+                          y: -2,
+                          scale: 1.02,
+                          transition: { duration: 0.2 }
+                        }}
+                        whileTap={{ scale: 0.98 }}
+                      >
+                        <div className="flex items-center gap-3">
+                          <motion.div
+                            className="p-2 rounded-lg bg-secondary/50"
+                            whileHover={{ scale: 1.1, rotate: 5 }}
+                          >
+                            <Icon className={cn("h-5 w-5", stat.color)} />
+                          </motion.div>
+                          <div>
+                            <p className="text-2xl font-bold text-foreground">{stat.value}</p>
+                            <p className="text-xs text-muted-foreground">{stat.label}</p>
+                          </div>
+                        </div>
+                      </motion.div>
+                    </StaggerItem>
+                  )
+                })}
+              </StaggerContainer>
+            )}
           </div>
 
           {/* Main content */}
@@ -224,37 +271,48 @@ export default function OperationsDashboard() {
               </div>
 
               <div className="grid gap-4">
-                {mockIncomingRequests.map((request, index) => {
-                  const priority = priorityConfig[request.priority as keyof typeof priorityConfig]
-                  
-                  return (
-                    <div
-                      key={request.id}
-                      className={cn(
-                        "glass-card rounded-xl p-5 cursor-pointer transition-all hover:border-primary/30 animate-slide-up",
-                        request.priority === "critical" && "border-destructive/30"
-                      )}
-                      style={{ animationDelay: `${index * 0.05}s` }}
-                      onClick={() => openRequestDetail(request)}
-                    >
-                      <div className="flex flex-col sm:flex-row sm:items-start gap-4">
-                        <div className="flex-1">
-                          <div className="flex flex-wrap items-center gap-2 mb-2">
-                            <h3 className="font-semibold text-foreground">{request.title}</h3>
-                            <Badge className={cn(priority.bg, priority.color)}>
-                              {priority.label}
-                            </Badge>
-                            {request.images.length > 0 && (
-                              <Badge variant="outline" className="border-border/50">
-                                <Camera className="h-3 w-3 mr-1" />
-                                {request.images.length} photos
-                              </Badge>
+                {isLoading ? (
+                  Array.from({ length: 3 }).map((_, index) => (
+                    <RequestCardSkeleton key={index} />
+                  ))
+                ) : (
+                  <StaggerContainer>
+                    {mockIncomingRequests.map((request, index) => {
+                      const priority = getPriorityConfig(request.priority)
+
+                      return (
+                        <StaggerItem key={request.id}>
+                          <motion.div
+                            className={cn(
+                              "glass-card rounded-xl p-5 cursor-pointer transition-all hover:border-primary/30",
+                              request.priority === "critical" && "border-destructive/30"
                             )}
-                          </div>
-                          
-                          <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
-                            {request.description}
-                          </p>
+                            whileHover={{
+                              y: -2,
+                              scale: 1.01,
+                              transition: { duration: 0.2 }
+                            }}
+                            whileTap={{ scale: 0.99 }}
+                            onClick={() => openRequestDetail(request)}
+                          >
+                            <div className="flex flex-col sm:flex-row sm:items-start gap-4">
+                              <div className="flex-1">
+                                <div className="flex flex-wrap items-center gap-2 mb-2">
+                                  <h3 className="font-semibold text-foreground">{request.title}</h3>
+                                  <Badge className={cn(priority.bg, priority.color)}>
+                                    {priority.label}
+                                  </Badge>
+                                  {request.images.length > 0 && (
+                                    <Badge variant="outline" className="border-border/50">
+                                      <Camera className="h-3 w-3 mr-1" />
+                                      {request.images.length} photos
+                                    </Badge>
+                                  )}
+                                </div>
+
+                                <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
+                                  {request.description}
+                                </p>
 
                           <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
                             <span className="flex items-center gap-1">
@@ -280,9 +338,20 @@ export default function OperationsDashboard() {
                               e.stopPropagation()
                               handleAcceptRequest()
                             }}
+                            disabled={isAccepting}
                           >
-                            <Check className="h-4 w-4 mr-1" />
-                            Accept
+                            {isAccepting ? (
+                              <motion.div
+                                animate={{ rotate: 360 }}
+                                transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                                className="h-4 w-4 mr-1"
+                              >
+                                <div className="h-4 w-4 border-2 border-accent-foreground/20 border-t-accent-foreground rounded-full" />
+                              </motion.div>
+                            ) : (
+                              <Check className="h-4 w-4 mr-1" />
+                            )}
+                            {isAccepting ? "Accepting..." : "Accept"}
                           </Button>
                           <Button
                             variant="outline"
@@ -300,7 +369,8 @@ export default function OperationsDashboard() {
                       </div>
                     </div>
                   )
-                })}
+                </StaggerItem>
+                )}
               </div>
             </TabsContent>
 
@@ -443,16 +513,22 @@ export default function OperationsDashboard() {
 
         {/* Request Detail Modal */}
         <Dialog open={isDetailModalOpen} onOpenChange={setIsDetailModalOpen}>
-          <DialogContent className="glass-card max-w-2xl max-h-[90vh] overflow-y-auto">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+          >
+            <DialogContent className="glass-card max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 {selectedRequest?.title}
                 {selectedRequest && (
                   <Badge className={cn(
-                    priorityConfig[selectedRequest.priority as keyof typeof priorityConfig].bg,
-                    priorityConfig[selectedRequest.priority as keyof typeof priorityConfig].color
+                    getPriorityConfig(selectedRequest.priority).bg,
+                    getPriorityConfig(selectedRequest.priority).color
                   )}>
-                    {priorityConfig[selectedRequest.priority as keyof typeof priorityConfig].label}
+                    {getPriorityConfig(selectedRequest.priority).label}
                   </Badge>
                 )}
               </DialogTitle>
@@ -515,26 +591,55 @@ export default function OperationsDashboard() {
                     variant="outline"
                     className="flex-1 border-destructive/50 text-destructive hover:bg-destructive/10"
                     onClick={handleRejectRequest}
+                    disabled={isRejecting || isAccepting}
                   >
-                    <X className="h-4 w-4 mr-2" />
-                    Reject
+                    {isRejecting ? (
+                      <motion.div
+                        animate={{ rotate: 360 }}
+                        transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                        className="h-4 w-4 mr-2"
+                      >
+                        <div className="h-4 w-4 border-2 border-destructive/20 border-t-destructive rounded-full" />
+                      </motion.div>
+                    ) : (
+                      <X className="h-4 w-4 mr-2" />
+                    )}
+                    {isRejecting ? "Rejecting..." : "Reject"}
                   </Button>
                   <Button
                     className="flex-1 bg-accent text-accent-foreground hover:bg-accent/90"
                     onClick={handleAcceptRequest}
+                    disabled={isAccepting || isRejecting}
                   >
-                    <Check className="h-4 w-4 mr-2" />
-                    Accept & Assign
+                    {isAccepting ? (
+                      <motion.div
+                        animate={{ rotate: 360 }}
+                        transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                        className="h-4 w-4 mr-2"
+                      >
+                        <div className="h-4 w-4 border-2 border-accent-foreground/20 border-t-accent-foreground rounded-full" />
+                      </motion.div>
+                    ) : (
+                      <Check className="h-4 w-4 mr-2" />
+                    )}
+                    {isAccepting ? "Accepting..." : "Accept"}
                   </Button>
                 </div>
               </div>
             )}
           </DialogContent>
+          </motion.div>
         </Dialog>
 
         {/* Task Completion Modal */}
         <Dialog open={isCompletionModalOpen} onOpenChange={setIsCompletionModalOpen}>
-          <DialogContent className="glass-card max-w-lg">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+          >
+            <DialogContent className="glass-card max-w-lg">
             <DialogHeader>
               <DialogTitle>Complete Task</DialogTitle>
               <DialogDescription>
@@ -580,6 +685,7 @@ export default function OperationsDashboard() {
               </div>
             </div>
           </DialogContent>
+          </motion.div>
         </Dialog>
       </div>
     </RouteGuard>

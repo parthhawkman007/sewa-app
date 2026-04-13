@@ -23,7 +23,7 @@ export function RouteGuard({ children, allowedRoles }: RouteGuardProps) {
     const isPublicRoute = publicRoutes.includes(pathname)
 
     if (!isAuthenticated && !isPublicRoute) {
-      router.push("/login")
+      router.push("/")
       return
     }
 

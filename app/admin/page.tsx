@@ -122,6 +122,8 @@ const statusConfig = {
   suspended: { color: "text-destructive", bg: "bg-destructive/10", icon: AlertTriangle },
 }
 
+const getStatusConfig = (status: string) => statusConfig[status as keyof typeof statusConfig] || { color: "text-muted-foreground", bg: "bg-secondary/50", icon: AlertTriangle }
+
 export default function AdminPanel() {
   const { user, logout } = useAuth()
   const [refreshing, setRefreshing] = useState(false)
@@ -278,7 +280,7 @@ export default function AdminPanel() {
 
                   <div className="space-y-3">
                     {systemServices.map((service, index) => {
-                      const status = statusConfig[service.status as keyof typeof statusConfig]
+                      const status = getStatusConfig(service.status)
                       const StatusIcon = status.icon || CheckCircle2
 
                       return (
@@ -391,7 +393,7 @@ export default function AdminPanel() {
                     </thead>
                     <tbody className="divide-y divide-border/20">
                       {mockNGOs.map((ngo) => {
-                        const status = statusConfig[ngo.status as keyof typeof statusConfig]
+                        const status = getStatusConfig(ngo.status)
                         return (
                           <tr key={ngo.id} className="hover:bg-secondary/30 transition-colors">
                             <td className="py-4 px-4">
@@ -476,7 +478,7 @@ export default function AdminPanel() {
                     </thead>
                     <tbody className="divide-y divide-border/20">
                       {mockUsers.map((u) => {
-                        const status = statusConfig[u.status as keyof typeof statusConfig]
+                        const status = getStatusConfig(u.status)
                         return (
                           <tr key={u.id} className="hover:bg-secondary/30 transition-colors">
                             <td className="py-4 px-4">

@@ -155,6 +155,8 @@ const statusConfig = {
   offline: { label: "Offline", color: "bg-muted text-muted-foreground" },
 }
 
+const getStatusConfig = (status: string) => statusConfig[status as keyof typeof statusConfig] || { label: "Unknown", color: "bg-secondary/50 text-muted-foreground" }
+
 export default function VolunteerDashboard() {
   const [searchQuery, setSearchQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState("all")
@@ -307,7 +309,7 @@ export default function VolunteerDashboard() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {filteredVolunteers.map((volunteer, index) => {
-            const status = statusConfig[volunteer.status as keyof typeof statusConfig]
+            const status = getStatusConfig(volunteer.status)
             return (
               <div
                 key={volunteer.id}

@@ -55,39 +55,45 @@ export function QuickActions() {
 
       {/* Action buttons */}
       <div className="flex flex-wrap gap-2 mb-6">
-        {actions.map((action) => (
-          <Button
-            key={action.label}
-            variant={action.variant}
-            size="sm"
-            className={
-              action.primary
-                ? "bg-primary text-primary-foreground hover:bg-primary/90 glow-primary"
-                : "border-border/50 hover:bg-secondary/50"
-            }
-          >
-            <action.icon className="h-4 w-4 mr-1.5" />
-            {action.label}
-          </Button>
-        ))}
+        {actions.map((action) => {
+          const ActionIcon = action.icon
+          return (
+            <Button
+              key={action.label}
+              variant={action.variant}
+              size="sm"
+              className={
+                action.primary
+                  ? "bg-primary text-primary-foreground hover:bg-primary/90 glow-primary"
+                  : "border-border/50 hover:bg-secondary/50"
+              }
+            >
+              <ActionIcon className="h-4 w-4 mr-1.5" />
+              {action.label}
+            </Button>
+          )
+        })}
       </div>
 
       {/* Quick stats grid */}
       <div className="grid grid-cols-2 gap-3">
-        {quickStats.map((stat) => (
-          <div
-            key={stat.label}
-            className="p-3 rounded-lg bg-secondary/30 hover:bg-secondary/50 transition-colors cursor-pointer group"
-          >
-            <div className="flex items-center gap-2 mb-1">
-              <stat.icon className={`h-4 w-4 ${stat.color}`} />
-              <span className="text-xs text-muted-foreground">{stat.label}</span>
+        {quickStats.map((stat) => {
+          const StatIcon = stat.icon
+          return (
+            <div
+              key={stat.label}
+              className="p-3 rounded-lg bg-secondary/30 hover:bg-secondary/50 transition-colors cursor-pointer group"
+            >
+              <div className="flex items-center gap-2 mb-1">
+                <StatIcon className={`h-4 w-4 ${stat.color}`} />
+                <span className="text-xs text-muted-foreground">{stat.label}</span>
+              </div>
+              <p className="text-lg font-bold text-foreground group-hover:text-primary transition-colors">
+                {stat.value}
+              </p>
             </div>
-            <p className="text-lg font-bold text-foreground group-hover:text-primary transition-colors">
-              {stat.value}
-            </p>
-          </div>
-        ))}
+          )
+        })}
       </div>
     </div>
   )

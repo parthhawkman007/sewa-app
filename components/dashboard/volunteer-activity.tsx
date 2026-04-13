@@ -75,6 +75,8 @@ const statusConfig = {
   },
 }
 
+const getStatusConfig = (status: string) => statusConfig[status as keyof typeof statusConfig] || { icon: Clock, color: "text-muted-foreground", bg: "bg-secondary/50" }
+
 export function VolunteerActivity() {
   return (
     <div className="glass-card rounded-xl p-6">
@@ -97,7 +99,7 @@ export function VolunteerActivity() {
       </div>
       <div className="space-y-3">
         {activities.map((activity) => {
-          const config = statusConfig[activity.status as keyof typeof statusConfig]
+          const config = getStatusConfig(activity.status)
           const StatusIcon = config.icon
           return (
             <div

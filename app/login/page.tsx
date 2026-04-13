@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
+import { toastActions } from "@/lib/toast-actions"
 
 export default function LoginPage() {
   const [email, setEmail] = useState("")
@@ -29,6 +30,7 @@ export default function LoginPage() {
     const success = await login(email, password)
 
     if (success) {
+      toastActions.loginSuccess()
       // Get user from localStorage to determine redirect
       const storedUser = localStorage.getItem("resourceflow_user")
       if (storedUser) {

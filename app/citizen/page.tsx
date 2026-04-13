@@ -119,6 +119,8 @@ const statusConfig = {
   rejected: { label: "Rejected", color: "text-destructive", bg: "bg-destructive/10", icon: X },
 }
 
+const getStatusConfig = (status: string) => statusConfig[status as keyof typeof statusConfig] || { label: "Unknown", color: "text-muted-foreground", bg: "bg-secondary/50", icon: Clock }
+
 export default function CitizenDashboard() {
   const { user, logout } = useAuth()
   const [isRequestModalOpen, setIsRequestModalOpen] = useState(false)
@@ -259,7 +261,7 @@ export default function CitizenDashboard() {
 
               <div className="space-y-4">
                 {mockRequests.map((request, index) => {
-                  const status = statusConfig[request.status as keyof typeof statusConfig]
+                  const status = getStatusConfig(request.status)
                   const StatusIcon = status.icon
                   const TypeIcon = resourceTypes.find(t => t.id === request.type)?.icon || Package
 

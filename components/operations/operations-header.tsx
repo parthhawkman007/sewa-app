@@ -116,13 +116,17 @@ export function OperationsHeader({ user, onLogout }: OperationsHeaderProps) {
                   <Badge className="mt-1 bg-accent/10 text-accent text-[10px]">NGO Manager</Badge>
                 </div>
                 <DropdownMenuSeparator className="bg-border/30" />
-                <DropdownMenuItem>
-                  <User className="h-4 w-4 mr-2" />
-                  Profile
+                <DropdownMenuItem asChild>
+                  <Link href="/settings">
+                    <User className="h-4 w-4 mr-2" />
+                    Profile
+                  </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <Settings className="h-4 w-4 mr-2" />
-                  Organization Settings
+                <DropdownMenuItem asChild>
+                  <Link href="/settings">
+                    <Settings className="h-4 w-4 mr-2" />
+                    Organization Settings
+                  </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator className="bg-border/30" />
                 <DropdownMenuItem onClick={onLogout} className="text-destructive">

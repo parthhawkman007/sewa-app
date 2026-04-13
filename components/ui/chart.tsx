@@ -196,9 +196,10 @@ function ChartTooltipContent({
                 formatter(item.value, item.name, item, index, item.payload)
               ) : (
                 <>
-                  {itemConfig?.icon ? (
-                    <itemConfig.icon />
-                  ) : (
+                  {itemConfig?.icon ? (() => {
+                    const IconComponent = itemConfig.icon
+                    return <IconComponent />
+                  })() : (
                     !hideIndicator && (
                       <div
                         className={cn(
@@ -284,9 +285,10 @@ function ChartLegendContent({
             key={item.value}
             className="[&>svg]:text-muted-foreground flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3"
           >
-            {itemConfig?.icon && !hideIcon ? (
-              <itemConfig.icon />
-            ) : (
+            {itemConfig?.icon && !hideIcon ? (() => {
+              const IconComponent = itemConfig.icon
+              return <IconComponent />
+            })() : (
               <div
                 className="h-2 w-2 shrink-0 rounded-[2px]"
                 style={{

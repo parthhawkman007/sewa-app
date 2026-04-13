@@ -1,7 +1,6 @@
 "use client"
 
-import { createContext, useContext, useState, useEffect, type ReactNode } from "react"
-import { useRouter } from "next/navigation"
+import { toast } from "sonner"
 
 export type UserRole = "citizen" | "ngo" | "admin"
 
@@ -159,7 +158,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = () => {
     setUser(null)
     localStorage.removeItem("resourceflow_user")
-    router.push("/login")
+    toast.success("Logged out successfully", {
+      description: "You have been logged out of your account.",
+      duration: 3000,
+    })
+    router.push("/")
   }
 
   return (
@@ -196,7 +199,7 @@ export function getRedirectPath(role: UserRole): string {
     case "citizen":
       return "/citizen"
     default:
-      return "/login"
+      return "/"
   }
 }
 
